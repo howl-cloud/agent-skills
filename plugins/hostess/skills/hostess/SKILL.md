@@ -118,7 +118,7 @@ Load only the page(s) needed for the current task. Paths are relative to this sk
 - [CLI Reference](references/documentation/cli.mdx): Complete reference for the Hostess command-line interface — your primary tool for deploying, managing, and monitoring applications on the Hostess platform.
 #### CLI Commands
 
-- [hostess deploy](references/documentation/cli/deploy.mdx): Deploy all services defined in hostess.yml to the Hostess platform.
+- [hostess deploy](references/documentation/cli/deploy.mdx): Deploy services to the Hostess platform.
 - [hostess init](references/documentation/cli/init.mdx): Convert an existing docker-compose.yml file into a hostess.yml configuration.
 - [hostess validate](references/documentation/cli/validate.mdx): Validate your hostess.yml configuration locally before deploying.
 - [hostess update](references/documentation/cli/update.mdx): Upgrade the Hostess CLI to the latest release.
@@ -176,6 +176,7 @@ Load only the page(s) needed for the current task. Paths are relative to this sk
 - [Deploy the Metabase Stack](references/guides/metabase-stack.mdx): Deploy the maintained Metabase example from howl-cloud/awesome-hostess.
 #### How-To
 
+- [Deploy without hostess.yml](references/guides/configless-deploy.mdx): Deploy a FastAPI, Next.js, or static app from a folder or HTML file with one command.
 - [Set Up Custom Domains](references/guides/custom-domains.mdx): Configure DNS, add custom domains, and verify HTTPS certificates for your services
 - [Manage Secrets Across Environments](references/guides/managing-secrets.mdx): Create, scope, sync, and compare secrets across your deployment environments
 - [Configure Autoscaling](references/guides/autoscaling.mdx): Scale a service between a minimum and maximum number of instances, including all the way down to zero while it is idle

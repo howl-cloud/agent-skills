@@ -261,7 +261,7 @@ image: registry.example.com/team/service:v2.0.0
 
 ### Source Uploads
 
-When you run `hostess deploy`, Hostess uses the ignore rules to select the project files to upload. Hostess builds each service from its `source:` or `build.source` path.
+When you run `hostess deploy`, Hostess uses the ignore rules to select the project files to upload. Hostess builds each service from its `source:` or `build.source` path. The same rules apply when you [deploy a folder or HTML file](/guides/configless-deploy) without a `hostess.yml` first.
 
 Use **`.gitignore`** for files that Git must ignore. Hostess uses the root `.gitignore` file and all nested `.gitignore` files.
 

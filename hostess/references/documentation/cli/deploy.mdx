@@ -1,19 +1,19 @@
 ---
 title: hostess deploy
-description: Deploy all services defined in hostess.yml to the Hostess platform.
+description: Deploy services to the Hostess platform.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
 ## Description
 
-Deploy all services defined in your `hostess.yml` to the Hostess platform. This is the primary command you'll use to get your application running.
+Deploy your application to Hostess. By default, `hostess deploy` reads `hostess.yml` and deploys its services. Use a **path** or **`--type`** for one FastAPI, Next.js, or static app. See [Deploy without hostess.yml](/guides/configless-deploy).
 
 For a new project, Hostess can prompt you to create it interactively and select an organization.
 
 The deploy command handles the entire deployment lifecycle:
 
-1. Reads your `hostess.yml` configuration
+1. Reads `hostess.yml` or creates a one-service config from a path or `--type`
 2. Authenticates with the Hostess API
 3. Creates a new project in interactive mode when needed
 4. Uploads your source code
@@ -24,25 +24,39 @@ The deploy command handles the entire deployment lifecycle:
 ## Usage
 
 ```bash title="Terminal"
-hostess deploy [flags]
+hostess deploy [path] [flags]
 ```
 
 ## Flags
 
-| Flag | Short | Type | Default | Description |
-|------|-------|------|---------|-------------|
-| `--file` | `-f` | `string` | `hostess.yml` | Path to hostess.yml config file |
-| `--repo` | `-r` | `string` | | GitHub repo to deploy from (e.g., `org/repo`) |
-| `--url` | | `string` | | URL to a remote hostess.yml file |
-| `--env` | | `string` | `production` | Deploy to a specific environment (e.g., `staging`, `production`). |
-| `--project` | `-p` | `string` | From `hostess.yml` | Project name (overrides the `name` field in hostess.yml) |
-| `--service` | `-s` | `string[]` | All services | Deploy only selected service(s). Repeatable. |
-| `--no-interactive` | | `bool` | `false` | Run without prompts; useful for CI and scripts |
-| `--no-git` | | `bool` | `false` | Skip local git remote and commit detection |
-| `--token` | | `string` | | Auth token (for CI/CD) |
+| Flag | Short | Type | Default | Applies to | Description |
+|------|-------|------|---------|------------|-------------|
+| `--file` | `-f` | `string` | `hostess.yml` | Config deploys | Path to `hostess.yml`. |
+| `--repo` | `-r` | `string` | | GitHub deploys | Repository, such as `org/repo`. |
+| `--url` | | `string` | | Remote config deploys | URL of a remote `hostess.yml`. |
+| `--env` | | `string` | `production` | All deploys | Environment to deploy to. |
+| `--project` | `-p` | `string` | From `hostess.yml` | All deploys | Project name. |
+| `--service` | `-s` | `string[]` | All services | Config deploys | Services to deploy. Repeatable. |
+| `--type` | | `string` | inferred | Quick mode | `static`, `nextjs`, or `fastapi`. |
+| `--name` | | `string` | `web` | Quick mode | Service name. |
+| `--port` | | `int` | type default | Next.js, FastAPI | Listen port. |
+| `--output` | | `string` | Native Build default | Static directories | Output directory. |
+| `--spa` | | `bool` | `false` | Static quick mode | Use `index.html` as the fallback. |
+| `--build-command` | | `string` | `package.json` `build` | Static directories | Build command. |
+| `--public` | | `bool` | type default | Quick mode | Set visibility to `public`. |
+| `--save` | | `bool` | `false` | Quick mode | Save the generated config and deploy. |
+| `--print-config` | | `bool` | `false` | Quick mode | Print the generated YAML and exit. |
+| `--no-interactive` | | `bool` | `false` | All deploys | Disable prompts. |
+| `--no-git` | | `bool` | `false` | Local deploys | Skip Git detection. |
+| `--token` | | `string` | | All deploys | Auth token for CI/CD. |
 
 <Callout type="info">
-The `--file`, `--repo`, and `--url` flags are mutually exclusive. You can only use one source at a time.
+<ul>
+  <li>Use only one of <code>--file</code>, <code>--repo</code>, and <code>--url</code>.</li>
+  <li>Do not combine them with a path or <code>--type</code>.</li>
+  <li>Do not combine <code>--print-config</code> and <code>--save</code>.</li>
+  <li>Without a path or <code>--type</code>, <code>--project</code> overrides the project name.</li>
+</ul>
 </Callout>
 
 ## Examples
@@ -73,6 +87,34 @@ frontend: https://my-app-frontend-able-arc.hostess.run
 
 → View deployment: https://hostess.sh/dashboard/org/my-org/projects/proj_abc123/deployments/dep_abc123
 ```
+
+### Deploy a folder or HTML file
+
+Quick mode creates one service. Set `--project`. The service name is `web` unless you set `--name`.
+
+```bash title="Terminal"
+hostess deploy --type fastapi --project my-api
+hostess deploy ./api --type fastapi --project my-api
+hostess deploy ./web --type nextjs --project my-web
+hostess deploy ./artifact --type static --project my-demo
+hostess deploy ./page.html --project my-page
+```
+
+Without a path, `--type` uses the current directory (`.`). Hostess infers `static` for an `.html` file. For a directory, it checks Next.js dependencies, FastAPI manifests, or `index.html`. If it cannot infer the type, set `--type`.
+
+```bash title="Terminal"
+hostess deploy ./api --type fastapi --project my-api --public --port 8080
+hostess deploy ./site --type static --project my-demo --spa --output dist
+```
+
+`--print-config` prints YAML to stdout and detection notes to stderr, then exits. It does not authenticate or use the network. `--save` writes `hostess.yml` in the target directory or beside an HTML file, then deploys. It does not overwrite an existing file. Without `--save`, quick mode warns when `hostess.yml` exists and deploys the generated config.
+
+```bash title="Terminal"
+hostess deploy ./api --type fastapi --project my-api --print-config
+hostess deploy ./api --type fastapi --project my-api --save
+```
+
+See [Deploy without hostess.yml](/guides/configless-deploy).
 
 ### Deploy from a specific config file
 
@@ -156,7 +198,7 @@ jobs:
 
 When you run `hostess deploy`, the following happens:
 
-1. **Configuration loading** — The CLI reads and validates your `hostess.yml`
+1. **Configuration loading** — The CLI reads and validates `hostess.yml` or creates a one-service config from a path or `--type`
 2. **Authentication** — Resolves your token from `--token` flag, `HOSTESS_TOKEN` env var, or saved login
 3. **Project resolution** — Finds your project by name, or prompts to create one
 4. **Environment selection** — Uses `--env` or defaults to `production`

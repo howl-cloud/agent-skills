@@ -15,6 +15,7 @@
     "meilisearch-stack",
     "metabase-stack",
     "---How-To---",
+    "configless-deploy",
     "custom-domains",
     "managing-secrets",
     "autoscaling",
