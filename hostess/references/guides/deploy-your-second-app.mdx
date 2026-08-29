@@ -1,19 +1,19 @@
 ---
 title: Deploy Your Second App
-description: Deploy a FastAPI app with zero-config source builds and route-level metrics in Studio.
+description: Deploy a FastAPI application with Hostess in under 5 minutes.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 import { Steps, Step } from 'fumadocs-ui/components/steps';
 import { Files, Folder, File } from 'fumadocs-ui/components/files';
 
-This guide walks you through deploying a two-service FastAPI stack from the `howl-cloud/awesome-hostess` examples repo. You'll use zero-config `source:` builds (no Dockerfile required) and the `hostess-python` SDK to unlock per-route metrics in Studio.
+This guide walks you through deploying a two-service FastAPI stack from the `howl-cloud/awesome-hostess` examples repo.
 
 This guide assumes you have the Hostess CLI installed and are logged in. If not, follow [Deploy Your First App](/guides/deploy-your-first-app) first.
 
 ## What You'll Deploy
 
-- **api** — KickOff Sports product catalog: products, categories, and orders endpoints, instrumented with `hostess-python` for route-level metrics and traces
+- **api** — KickOff Sports product catalog endpoints, with metrics and traces in Studio
 - **traffic** — HTTP service that sends synthetic requests to `api`, so you have real data to look at in the Metrics tab
 
 <Steps>
@@ -72,25 +72,17 @@ services:
 
 A few things to notice:
 
-- **`source:`** instead of `build:` — Hostess auto-detects the language and framework from the directory and builds the image without a Dockerfile. It detects `pyproject.toml`, installs dependencies with `uv`, and figures out how to start the app.
+- **`source:`** — Hostess installs application dependencies from the project and starts the FastAPI application.
 - **`public: true`** on both services — both get a public HTTPS URL.
 - **`${api.url}`** — the internal URL of `api` is injected into `traffic` at deploy time. The traffic service uses it to know where to send requests.
 </Step>
 
 <Step>
-### Review the instrumentation
+### API Insights
 
-The `api` service adds one line to instrument the FastAPI app with `hostess-python`:
+The `api` service is `type: fastapi` with `source:`. Route-level Insights work with no application code.
 
-```python title="api/app/main.py"
-from fastapi import FastAPI
-from hostess_sdk.fastapi import instrument
-
-app = FastAPI(title="KickOff Sports API", version="1.0.0")
-instrument(app)
-```
-
-That's it. `instrument(app)` wires up OpenTelemetry FastAPI instrumentation and exports spans to the Hostess collector. On each service's **Metrics** tab in Studio, this unlocks per-route traffic, latency, and status-code breakdowns — and sampled distributed traces you can open as a waterfall.
+On the **Metrics** tab in Studio you'll get per-route traffic, latency, and status-code breakdowns, plus sampled distributed traces you can open as a waterfall. See [Insights](https://docs.hostess.sh/docs/insights).
 </Step>
 
 <Step>

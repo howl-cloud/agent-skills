@@ -137,7 +137,7 @@ Load only the page(s) needed for the current task. Paths are relative to this sk
 #### Platform
 
 - [Hostess Studio](references/documentation/studio.mdx): The web dashboard for managing your Hostess deployments, services, and configuration.
-- [Insights](references/documentation/insights.mdx): Traffic, latency, error rates, and distributed traces for your services — on by default, with route-level detail one line of code away.
+- [Insights](references/documentation/insights.mdx): Traffic, latency, error rates, and distributed traces for your services.
 - [Web Analytics](references/documentation/analytics.mdx): Privacy-friendly audience analytics and real-user Core Web Vitals for your web apps — two components, no cookies, no third-party scripts.
 - [AI Agents](references/documentation/ai-agents.mdx): Use Hostess directly from Claude Code, Codex, Cursor, and other agents
 #### Concepts
@@ -165,7 +165,7 @@ Load only the page(s) needed for the current task. Paths are relative to this sk
 #### Tutorials
 
 - [Deploy Your First App](references/guides/deploy-your-first-app.mdx): Deploy a Next.js application with Hostess in under 5 minutes.
-- [Deploy Your Second App](references/guides/deploy-your-second-app.mdx): Deploy a FastAPI app with zero-config source builds and route-level metrics in Studio.
+- [Deploy Your Second App](references/guides/deploy-your-second-app.mdx): Deploy a FastAPI application with Hostess in under 5 minutes.
 - [Migrate from Docker Compose](references/guides/migrate-from-docker-compose.mdx): Convert your docker-compose.yml to hostess.yml and deploy to production.
 - [Deploy Next.js + FastAPI + Postgres](references/guides/nextjs-fastapi-postgres.mdx): Deploy a full-stack application with a React frontend, Python API, and managed database.
 - [Deploy the Supabase Stack](references/guides/supabase-stack.mdx): Deploy the maintained Supabase example from howl-cloud/awesome-hostess.

@@ -146,7 +146,7 @@ Choose exactly one of `source`, `build`, or `image` for each non-database servic
 <Tabs items={["Zero-Config", "Build from Source", "Pre-built Image"]}>
 <Tab value="Zero-Config">
 
-Use `source` when you just want Hostess to build and run your app **without writing a Dockerfile**. Point it at your code and Hostess auto-detects the language and framework — Node, Python, Go, Ruby, and more — and produces an optimized image for you (powered by [Railpack](https://railpack.com)).
+Use `source` when you just want Hostess to build and run your app **without writing a Dockerfile**. Point it at your code and Hostess installs dependencies and starts the application.
 
 ```yaml title="hostess.yml"
 services:
@@ -160,7 +160,7 @@ That's the whole build config. Hostess inspects the directory, installs dependen
 #### When to use `source`
 
 - You don't have (or don't want to maintain) a Dockerfile.
-- Your app uses a mainstream stack that Railpack recognizes.
+- Your app uses a supported framework (`nextjs`, `fastapi`, `static`) or a `custom` service Hostess can build from the project.
 - You want the shortest path from code to deployment.
 
 <Callout type="info">

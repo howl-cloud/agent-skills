@@ -1,6 +1,6 @@
 ---
 title: Insights
-description: Traffic, latency, error rates, and distributed traces for your services — on by default, with route-level detail one line of code away.
+description: Traffic, latency, error rates, and distributed traces for your services.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
@@ -17,15 +17,15 @@ Insights observes the **server side**. For what happens in your visitors' browse
 
 There are two levels of detail, and you choose how far you go.
 
-### Level 1 — Basic traffic, no code change
+### Level 1 — Basic traffic
 
 Any service that receives traffic through a public Hostess URL gets request volume, latency, and error-rate charts automatically. Nothing to install, nothing to configure.
 
 This works for every web-facing service type, including `nextjs`, `fastapi`, `static`, and `custom`.
 
-### Level 2 — Route-level detail, one line of code
+### Level 2 — Route-level detail
 
-Add the Hostess helper for your framework and Studio unlocks **per-route** breakdowns: traffic, latency, and status codes for each route, the exact framework version you're running, and sampled **distributed traces** you can open as a waterfall.
+Studio unlocks **per-route** breakdowns: traffic, latency, and status codes for each route, the exact framework version you're running, and sampled **distributed traces** you can open as a waterfall.
 
 <Tabs items={["FastAPI", "Next.js"]}>
 <Tab value="FastAPI">
@@ -38,7 +38,7 @@ app = FastAPI()
 instrument(app)
 ```
 
-See [FastAPI → API Insights](https://docs.hostess.sh/docs/service-types/fastapi#api-insights) for installation and details.
+See [FastAPI → API Insights](https://docs.hostess.sh/docs/service-types/fastapi#api-insights) for Source vs Dockerfile details.
 
 </Tab>
 <Tab value="Next.js">
@@ -53,14 +53,14 @@ See [Next.js → API Insights](https://docs.hostess.sh/docs/service-types/nextjs
 </Tabs>
 
 <Callout type="info">
-The helper is additive. It preconfigures battle-tested OpenTelemetry instrumentation and points it at Hostess — you never deal with OTLP endpoints, collectors, or instrumentation wiring.
+Route-level Insights preconfigure battle-tested OpenTelemetry instrumentation and point it at Hostess — you never deal with OTLP endpoints, collectors, or instrumentation wiring.
 </Callout>
 
 ---
 
 ## Traces
 
-When the helper is installed, Hostess retains a sampled subset of your service's requests as **distributed traces**. From the route table on the Metrics tab, click a route to see its recent traces — sortable by duration, error-first — then click a trace to open the **waterfall viewer**: a nested span timeline with a per-span attribute panel.
+When route-level Insights are active, Hostess retains a sampled subset of your service's requests as **distributed traces**. From the route table on the Metrics tab, click a route to see its recent traces — sortable by duration, error-first — then click a trace to open the **waterfall viewer**: a nested span timeline with a per-span attribute panel.
 
 Traces follow requests across services, so a call from your Next.js frontend into a FastAPI backend shows up as one trace spanning both workloads, with each span labeled by the service it ran in.
 
@@ -102,13 +102,13 @@ When a service's `insights.server` is disabled, Studio shows a "disabled in `hos
 
 ## What you'll see in Studio
 
-Insights surface on each service's **Metrics** tab. What appears depends on the service type and whether the helper is installed:
+Insights surface on each service's **Metrics** tab. What appears depends on the service type and whether route-level Insights are active:
 
 | State | What Studio shows |
 |---|---|
-| **Not installed** | Basic traffic, latency, and error-rate charts measured at the platform edge, plus a prompt to install the helper for route-level detail. |
-| **Installed, no traffic** | Detected helper and framework version, waiting for the first requests. |
-| **Installed and active** | Per-route traffic, latency, and status codes; framework version; clickable traces. |
+| **Basic** | Traffic, latency, and error-rate charts measured at the platform edge. |
+| **Route-level, waiting** | Detected framework version, waiting for the first requests. |
+| **Route-level and active** | Per-route traffic, latency, and status codes; framework version; clickable traces. |
 
 ![FastAPI Metrics](https://docs.hostess.sh/images/studio/fastapi-routes.png)
 
@@ -118,7 +118,7 @@ Insights surface on each service's **Metrics** tab. What appears depends on the 
 
 <Cards>
   <Card title="FastAPI Insights" href="https://docs.hostess.sh/docs/service-types/fastapi#api-insights">
-    Add route-level insights and traces to a FastAPI service.
+    Route-level insights and traces for FastAPI apps.
   </Card>
   <Card title="Next.js Insights" href="https://docs.hostess.sh/docs/service-types/nextjs#api-insights">
     Add route-level insights and traces to a Next.js service.

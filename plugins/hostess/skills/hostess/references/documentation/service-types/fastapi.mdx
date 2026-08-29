@@ -14,8 +14,7 @@ The `fastapi` service type is designed for [FastAPI](https://fastapi.tiangolo.co
 services:
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
 ```
 
 That is the simplest possible FastAPI service. Hostess takes care of the rest.
@@ -35,11 +34,26 @@ You can override any of these in your `hostess.yml` configuration.
 
 ---
 
-## Build Requirements
+## Source
 
-This page builds from your own Dockerfile (`build`). If you'd rather skip the Dockerfile entirely, use [`source`](/documentation/configuration#build-configuration) — Hostess auto-detects your Python app (from `requirements.txt`/`pyproject.toml`), then installs and runs it for you. The rest of this page applies when you want full control via a Dockerfile.
+The contract is `type: fastapi` and `source:` pointing at your project. Hostess installs application dependencies from the project — `pyproject.toml`, `requirements.txt`, or a lockfile — and starts the FastAPI application.
 
-A FastAPI Dockerfile installs your Python dependencies and starts the Uvicorn (or equivalent ASGI) server. Hostess builds the Docker image from your source code and deploys it.
+### App discovery
+
+Hostess starts the app the way FastAPI discovers it. Set an entrypoint in `pyproject.toml`:
+
+```toml title="pyproject.toml"
+[tool.fastapi]
+entrypoint = "package.module:app"
+```
+
+Or use a layout FastAPI discovers on its own, including a top-level `main.py`.
+
+---
+
+## Dockerfile
+
+Use `build:` when you want Hostess to build from your own Dockerfile. You install dependencies and start the server in the image.
 
 ### Recommended Dockerfile
 
@@ -144,8 +158,7 @@ The `lifecycle.migrate` hook runs your migration command as a standalone deploym
 services:
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     env:
       DATABASE_URL: ${database.url}
     depends_on:
@@ -160,7 +173,7 @@ services:
     resources: medium
 ```
 
-The migration command runs as a standalone deployment task using the same Docker image as your service. This means your migration tools (Alembic, its configuration, and the migration files) must be included in the Docker image.
+The migration command runs as a standalone deployment task in the same image as your service. Include your migration tool, configuration, and migration files in the project Hostess builds.
 
 <Callout type="info">
 Use backward-compatible migrations: add nullable columns before requiring them, deploy code that can read both old and new shapes, and run destructive cleanup after the new version is stable.
@@ -262,8 +275,7 @@ FastAPI applications typically need environment variables for database connectio
 services:
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     env:
       # Database and cache connections (magic variables)
       DATABASE_URL: ${database.url}
@@ -308,21 +320,26 @@ settings = Settings()
 
 ## API Insights
 
-Every FastAPI service that takes traffic through a public Hostess URL gets request volume, latency, and error-rate charts on its **Metrics** tab in [Studio](https://docs.hostess.sh/docs/studio) — no code, no configuration. For **route-level** detail and distributed traces, add the Hostess Python helper.
+Every FastAPI service that takes traffic through a public Hostess URL gets request volume, latency, and error-rate charts on its **Metrics** tab in [Studio](https://docs.hostess.sh/docs/studio).
 
-### Install
+**Source** services (`source:`) also get **route-level** detail and distributed traces with no application code.
+
+### Dockerfile services
+
+When you build from a Dockerfile (`build:`), add the Hostess Python helper for route-level Insights.
+
+Install it:
 
 ```bash
-pip install "hostess-python[fastapi]"
+uv add "hostess-python[fastapi]"
 ```
 
-Add the dependency to your `requirements.txt` (or `pyproject.toml`) so it's included in the image Hostess builds:
+Add the dependency to your `pyproject.toml` so it's included in the image Hostess builds:
 
-```text title="requirements.txt"
-hostess-python[fastapi]
+```text title="pyproject.toml"
+[project.dependencies]
+"hostess-python[fastapi]>=0.2.0"
 ```
-
-### Instrument your app
 
 Call `instrument(app)` once, after you create your `FastAPI` instance:
 
@@ -342,7 +359,7 @@ That's the whole integration. The helper preconfigures OpenTelemetry instrumenta
 
 ### What you get
 
-Once the helper is deployed and taking traffic, the **Metrics** tab unlocks:
+Once Insights are active and the service is taking traffic, the **Metrics** tab unlocks:
 
 - **Per-route traffic, latency, and status codes** — broken down by route template (e.g. `/users/{id}`) instead of one aggregate line.
 - **Framework version** — the exact FastAPI version the running service reports.
@@ -352,15 +369,23 @@ Once the helper is deployed and taking traffic, the **Metrics** tab unlocks:
 
 ### Turning it off
 
-Insights are on by default. To disable collection for a service, set `insights: disabled`:
+Insights are on by default. To disable collection for a service, set `insights: disabled` or `insights.server: disabled`:
 
 ```yaml title="hostess.yml"
 services:
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     insights: disabled
+```
+
+```yaml title="hostess.yml"
+services:
+  api:
+    type: fastapi
+    source: ./backend
+    insights:
+      server: disabled
 ```
 
 See the [Insights guide](https://docs.hostess.sh/docs/insights) for the full picture and the [Configuration Reference](https://docs.hostess.sh/docs/configuration#insights) for the field details.
@@ -389,8 +414,7 @@ If you prefer a different health check endpoint, override it in your configurati
 services:
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     health:
       http: /api/v1/healthz
       interval: 15s
@@ -452,12 +476,11 @@ By default, FastAPI services listen on port 8000. If your application uses a dif
 services:
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     ports: [8080]
 ```
 
-Make sure your Uvicorn command also uses the same port:
+Hostess starts the FastAPI application on that port. If you use a Dockerfile, make sure the image command listens on the same port:
 
 ```dockerfile title="Dockerfile"
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
@@ -476,8 +499,7 @@ For production FastAPI applications, configure multiple replicas or autoscaling:
 services:
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     replicas: 3
     resources: medium
 ```
@@ -489,8 +511,7 @@ services:
 services:
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     replicas:
       min: 2
       max: 10
@@ -518,8 +539,7 @@ Assign custom domains to your FastAPI service:
 services:
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     domains:
       - api.myapp.com
 ```
@@ -538,8 +558,7 @@ version: "1.0"
 services:
   api:
     type: fastapi
-    build:
-      source: .
+    source: .
 ```
 
 ### FastAPI with Database and Migrations
@@ -551,8 +570,7 @@ name: my-api
 services:
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     env:
       DATABASE_URL: ${database.url}
       JWT_SECRET: ${secret:JWT_SECRET}
@@ -584,8 +602,7 @@ name: my-platform
 services:
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     env:
       DATABASE_URL: ${database.url}
       REDIS_URL: ${cache.url}
