@@ -234,11 +234,11 @@ Log access follows organization role permissions.
 The **Metrics** tab uses the service type to choose the right dashboard:
 
 - **Application services** — Generic services show CPU and memory cards and charts.
-- **Next.js and FastAPI services** — Web services show traffic-oriented **Insights** dashboards: request volume, latency, and error rate. When the Hostess helper is installed, the dashboard adds a **route-level traffic table** (per-route traffic, latency, and status codes) and a badge showing the detected framework version. Click a route to drill into recent **traces**, then open a trace as a span **waterfall**. See [Insights](https://docs.hostess.sh/docs/insights) for the full feature.
+- **Next.js and FastAPI services** — Web services show traffic-oriented **Insights** dashboards: request volume, latency, and error rate. When route-level Insights are active, the dashboard adds a **route-level traffic table** (per-route traffic, latency, and status codes) and a badge showing the detected framework version. Click a route to drill into recent **traces**, then open a trace as a span **waterfall**. See [Insights](https://docs.hostess.sh/docs/insights) for the full feature.
 - **Postgres and Redis services** — Database services show database-specific operational metrics.
 
 <Callout type="info">
-Insights are on by default for web-facing services. The route-level table, framework badge, and traces appear once you add the framework helper — see [FastAPI → API Insights](https://docs.hostess.sh/docs/service-types/fastapi#api-insights) and [Next.js → API Insights](https://docs.hostess.sh/docs/service-types/nextjs#api-insights).
+Insights are on by default for web-facing services. For the route-level table, framework badge, and traces, see [FastAPI → API Insights](https://docs.hostess.sh/docs/service-types/fastapi#api-insights) and [Next.js → API Insights](https://docs.hostess.sh/docs/service-types/nextjs#api-insights).
 </Callout>
 
 ![Trace Waterfall](https://docs.hostess.sh/images/studio/trace-waterfall.png)

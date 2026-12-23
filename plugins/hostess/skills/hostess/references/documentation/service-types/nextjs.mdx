@@ -14,8 +14,7 @@ The `nextjs` service type is designed for [Next.js](https://nextjs.org) applicat
 services:
   frontend:
     type: nextjs
-    build:
-      source: ./frontend
+    source: ./frontend
 ```
 
 That is the simplest possible Next.js service. Hostess takes care of the rest.
@@ -35,13 +34,21 @@ You can override any of these in your `hostess.yml` configuration.
 
 ---
 
+## Source
+
+Hostess installs dependencies with the package manager from your lockfile (npm, pnpm, Yarn, or Bun) and runs your `build` script. With no `build` script, it runs `next build`.
+
+You don't need a Dockerfile or `output: 'standalone'`. On Next.js 16.2 or later, Hostess also sets up [route-level Insights](#api-insights) for you.
+
+---
+
 ## Build Setup
 
 <Callout type="info">
-Don't want to write a Dockerfile? Use [`source`](/documentation/configuration#build-configuration) and Hostess auto-detects and builds your Next.js app for you — no Dockerfile or standalone config needed. The Dockerfile setup below is for when you want full control over the build.
+Only needed for Dockerfile (`build:`) deploys. Otherwise, use [`source`](https://docs.hostess.sh/docs/configuration#build-configuration).
 </Callout>
 
-Next.js applications on Hostess run from the Docker image built for your service. The recommended setup uses **standalone output mode**, which produces a compact Node.js server that is easy to copy into a small runtime image.
+The Dockerfile below uses **standalone output mode**, which keeps the image small.
 
 ### Recommended Standalone Output
 
@@ -146,8 +153,7 @@ Hostess injects values from the `env` block when your application runs. That is 
 services:
   frontend:
     type: nextjs
-    build:
-      source: ./frontend
+    source: ./frontend
     env:
       DATABASE_URL: ${database.url}
       API_SECRET: ${secret:API_SECRET}
@@ -161,7 +167,7 @@ Use runtime variables for database connections, secret keys, deployment metadata
 
 Variables prefixed with `NEXT_PUBLIC_` are embedded into the JavaScript bundle at **build time** and are accessible in browser-side code. They are public — anyone viewing your site can see them.
 
-Values in `env` are available at application runtime. For browser-visible constants that must be baked into the JavaScript bundle, pass literal build arguments and wire them through your Dockerfile with `ARG` / `ENV` before `npm run build`, `pnpm build`, or `yarn build`.
+Values in `env` are available at application runtime. For browser-visible constants on a `source:` deploy, set them under `env` in your Next.js config. To set them from `hostess.yml` instead, use a Dockerfile: pass literal build arguments and wire them through your Dockerfile with `ARG` / `ENV` before `npm run build`, `pnpm build`, or `yarn build`.
 
 <Callout type="warn">
 `${secret:...}` and magic variables are resolved for runtime `env`. `build.args` are passed to Docker as literal strings, so use only public literal values there.
@@ -213,8 +219,7 @@ When your Next.js server-side code (Server Components, Route Handlers, `getServe
 services:
   frontend:
     type: nextjs
-    build:
-      source: ./frontend
+    source: ./frontend
     env:
       # SSR calls the API over the internal network
       API_URL: ${api.url}
@@ -223,8 +228,7 @@ services:
 
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
 ```
 
 In your Next.js code:
@@ -253,8 +257,7 @@ This is the recommended pattern for client-side calls on Hostess. Your Next.js a
 services:
   frontend:
     type: nextjs
-    build:
-      source: ./frontend
+    source: ./frontend
     env:
       API_URL: ${api.url}
     depends_on:
@@ -319,8 +322,7 @@ services:
 
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     domains:
       - api.myapp.com
 ```
@@ -329,7 +331,9 @@ services:
 
 ## API Insights
 
-Every Next.js service that takes traffic through a public Hostess URL gets request volume, latency, and error-rate charts on its **Metrics** tab in [Studio](https://docs.hostess.sh/docs/studio) — no code, no configuration. For **route-level** server detail and distributed traces, add the Hostess Next.js helper.
+Every Next.js service that takes traffic through a public Hostess URL gets request volume, latency, and error-rate charts on its **Metrics** tab in [Studio](https://docs.hostess.sh/docs/studio) — no code, no configuration. A `source:` deploy on Next.js 16.2 or later also gets **route-level** server detail, **Analytics**, and **Speed Insights** without editing the project.
+
+Add the helper yourself for a Dockerfile (`build:`) deploy, an earlier Next.js version, an `engines.node` range that excludes Node.js 22, or a project that already has `@hostess/nextjs`, its own `instrumentation.ts`, or an OpenTelemetry setup.
 
 ### Install
 
@@ -362,7 +366,7 @@ That's the whole integration. The helper preconfigures OpenTelemetry instrumenta
 
 ### What you get
 
-Once the helper is deployed and taking traffic, the **Metrics** tab unlocks:
+Once your app is taking traffic, the **Metrics** tab unlocks:
 
 - **Per-route traffic, latency, and status codes** — broken down by route instead of one aggregate line.
 - **Framework version** — the exact Next.js version the running service reports.
@@ -378,8 +382,7 @@ Insights are on by default. To disable collection for a service, set `insights: 
 services:
   frontend:
     type: nextjs
-    build:
-      source: ./frontend
+    source: ./frontend
     insights: disabled
 ```
 
@@ -393,7 +396,7 @@ Upgrading from `@hostess/nextjs` 0.1.x? The server hooks moved to the `/server` 
 
 ## Web Analytics & Speed Insights
 
-The same package also provides browser-side insights: privacy-friendly audience analytics (visitors, page views, referrers, countries, devices) and real-user Core Web Vitals with a Real Experience Score. Add the components to your root layout:
+The same package also provides browser-side insights: privacy-friendly audience analytics (visitors, page views, referrers, countries, devices) and real-user Core Web Vitals with a Real Experience Score. With `source:` on Next.js 16.2 or later, Hostess sets this up for you unless your project already has `@hostess/nextjs`. Otherwise, add the components to your root layout:
 
 ```tsx title="app/layout.tsx"
 import { Analytics, SpeedInsights } from "@hostess/nextjs";
@@ -423,8 +426,7 @@ Custom domains let you serve your Next.js application from a branded URL like `m
 services:
   frontend:
     type: nextjs
-    build:
-      source: ./frontend
+    source: ./frontend
     domains:
       - myapp.com
       - www.myapp.com
@@ -445,8 +447,7 @@ For production Next.js applications that receive significant traffic, configure 
 services:
   frontend:
     type: nextjs
-    build:
-      source: ./frontend
+    source: ./frontend
     replicas: 3
     resources: medium
 ```
@@ -458,8 +459,7 @@ services:
 services:
   frontend:
     type: nextjs
-    build:
-      source: ./frontend
+    source: ./frontend
     replicas:
       min: 2
       max: 20
@@ -489,8 +489,7 @@ If you have a dedicated health check endpoint, you can override the default:
 services:
   frontend:
     type: nextjs
-    build:
-      source: ./frontend
+    source: ./frontend
     health:
       http: /api/health
       interval: 15s
@@ -541,8 +540,7 @@ version: "1.0"
 services:
   app:
     type: nextjs
-    build:
-      source: .
+    source: .
     domains:
       - myapp.com
 ```
@@ -556,8 +554,7 @@ name: my-saas
 services:
   frontend:
     type: nextjs
-    build:
-      source: ./frontend
+    source: ./frontend
     env:
       API_URL: ${api.url}
     depends_on:
@@ -570,8 +567,7 @@ services:
 
   api:
     type: fastapi
-    build:
-      source: ./backend
+    source: ./backend
     env:
       DATABASE_URL: ${database.url}
       REDIS_URL: ${cache.url}

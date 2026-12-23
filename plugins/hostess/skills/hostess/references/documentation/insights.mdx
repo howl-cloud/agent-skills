@@ -43,11 +43,13 @@ See [FastAPI → API Insights](https://docs.hostess.sh/docs/service-types/fastap
 </Tab>
 <Tab value="Next.js">
 
+With `source:` on Next.js 16.2 or later, Hostess adds this file for you, with [a few exceptions](https://docs.hostess.sh/docs/service-types/nextjs#api-insights). Otherwise, add it yourself:
+
 ```ts title="instrumentation.ts"
 export { register, onRequestError } from "@hostess/nextjs/server";
 ```
 
-See [Next.js → API Insights](https://docs.hostess.sh/docs/service-types/nextjs#api-insights) for installation and details.
+See [Next.js → API Insights](https://docs.hostess.sh/docs/service-types/nextjs#api-insights) for details.
 
 </Tab>
 </Tabs>
